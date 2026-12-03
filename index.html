@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="sk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#1b1f3b">
-<title>Колокольчик</title>
+<title>Zvonček</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔔</text></svg>">
 <style>
   :root {
@@ -106,10 +106,10 @@
 </head>
 <body>
 
-  <h1>🔔 Колокольчик</h1>
-  <p class="subtitle">Выбери ноту и встряхни телефон</p>
+  <h1>🔔 Zvonček</h1>
+  <p class="subtitle">Vyber si tón a zatras telefónom</p>
 
-  <div class="bell-wrap" id="bellWrap" title="Нажми, чтобы позвонить">
+  <div class="bell-wrap" id="bellWrap" title="Ťukni a zazvoň">
     <svg class="bell" id="bell" viewBox="0 0 100 100" aria-hidden="true">
       <defs>
         <linearGradient id="g" x1="0" x2="1">
@@ -126,29 +126,29 @@
   </div>
 
   <div class="current-note" id="noteLabel">C5</div>
-  <div class="current-freq" id="freqLabel">523.25 Гц · До</div>
+  <div class="current-freq" id="freqLabel">523.25 Hz · C</div>
 
-  <button class="start-btn" id="startBtn">▶ Включить датчик встряхивания</button>
-  <div class="status" id="status">Нажми кнопку, чтобы разрешить доступ к датчику движения</div>
+  <button class="start-btn" id="startBtn">▶ Zapnúť snímač trasenia</button>
+  <div class="status" id="status">Stlač tlačidlo a povoľ prístup k snímaču pohybu</div>
 
   <div class="card" style="margin-top:12px">
-    <h2>Нота</h2>
+    <h2>Tón</h2>
     <div class="notes" id="notes"></div>
   </div>
 
   <div class="card">
-    <h2>Октава</h2>
+    <h2>Oktáva</h2>
     <div class="octaves" id="octaves"></div>
   </div>
 
   <div class="card">
-    <h2>Настройки</h2>
+    <h2>Nastavenia</h2>
     <div class="row">
-      <label for="sens">Чувствительность</label>
+      <label for="sens">Citlivosť</label>
       <input type="range" id="sens" min="1" max="10" value="5">
     </div>
     <div class="row" style="margin-top:10px">
-      <label for="vol">Громкость</label>
+      <label for="vol">Hlasitosť</label>
       <input type="range" id="vol" min="0" max="100" value="80">
     </div>
     <div class="meter"><div id="meter"></div></div>
@@ -156,33 +156,33 @@
 
 <script>
 (() => {
-  // ---------- Ноты ----------
+  // ---------- Tóny ----------
   const NOTES = [
-    { name: "C",  ru: "До" },
-    { name: "C#", ru: "До♯" },
-    { name: "D",  ru: "Ре" },
-    { name: "D#", ru: "Ре♯" },
-    { name: "E",  ru: "Ми" },
-    { name: "F",  ru: "Фа" },
-    { name: "F#", ru: "Фа♯" },
-    { name: "G",  ru: "Соль" },
-    { name: "G#", ru: "Соль♯" },
-    { name: "A",  ru: "Ля" },
-    { name: "A#", ru: "Ля♯" },
-    { name: "B",  ru: "Си" },
+    { name: "C",  sk: "c" },
+    { name: "C#", sk: "cis" },
+    { name: "D",  sk: "d" },
+    { name: "D#", sk: "dis" },
+    { name: "E",  sk: "e" },
+    { name: "F",  sk: "f" },
+    { name: "F#", sk: "fis" },
+    { name: "G",  sk: "g" },
+    { name: "G#", sk: "gis" },
+    { name: "A",  sk: "a" },
+    { name: "A#", sk: "ais" },
+    { name: "H",  sk: "h" },
   ];
   const OCTAVES = [3, 4, 5, 6, 7];
 
   let noteIndex = 0;
   let octave = 5;
 
-  // Частота по формуле равномерно темперированного строя: A4 = 440 Гц
+  // Frekvencia podľa rovnomerne temperovaného ladenia: A4 = 440 Hz
   function frequency(idx, oct) {
     const midi = (oct + 1) * 12 + idx;
     return 440 * Math.pow(2, (midi - 69) / 12);
   }
 
-  // ---------- Интерфейс ----------
+  // ---------- Rozhranie ----------
   const notesEl = document.getElementById("notes");
   const octEl = document.getElementById("octaves");
   const noteLabel = document.getElementById("noteLabel");
@@ -198,7 +198,7 @@
   NOTES.forEach((n, i) => {
     const b = document.createElement("button");
     b.className = "note-btn" + (n.name.includes("#") ? " sharp" : "");
-    b.innerHTML = `${n.name}<small>${n.ru}</small>`;
+    b.innerHTML = `${n.name}<small>${n.sk}</small>`;
     b.onclick = () => { noteIndex = i; updateUI(); ringBell(0.6); };
     notesEl.appendChild(b);
   });
@@ -215,7 +215,7 @@
     [...octEl.children].forEach((b, i) => b.classList.toggle("active", OCTAVES[i] === octave));
     const n = NOTES[noteIndex];
     noteLabel.textContent = n.name + octave;
-    freqLabel.textContent = `${frequency(noteIndex, octave).toFixed(2)} Гц · ${n.ru}`;
+    freqLabel.textContent = `${frequency(noteIndex, octave).toFixed(2)} Hz · ${n.sk}`;
     localStorage.setItem("bell", JSON.stringify({ noteIndex, octave }));
   }
 
@@ -225,7 +225,7 @@
   } catch (e) {}
   updateUI();
 
-  // ---------- Звук колокольчика (Web Audio API) ----------
+  // ---------- Zvuk zvončeka (Web Audio API) ----------
   let ctx = null;
   function getCtx() {
     if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -233,7 +233,7 @@
     return ctx;
   }
 
-  // Колокольчик = набор негармонических обертонов с экспоненциальным затуханием
+  // Zvonček = súbor neharmonických alikvótnych tónov s exponenciálnym doznievaním
   const PARTIALS = [
     { ratio: 1.0,  gain: 1.0,  decay: 2.8 },
     { ratio: 2.0,  gain: 0.55, decay: 2.0 },
@@ -266,7 +266,7 @@
       osc.stop(now + p.decay + 0.05);
     });
 
-    // Короткий «удар язычка» — щелчок шума в начале
+    // Krátky „úder srdca zvona“ — šumové cvaknutie na začiatku
     const len = Math.floor(ac.sampleRate * 0.03);
     const buf = ac.createBuffer(1, len, ac.sampleRate);
     const data = buf.getChannelData(0);
@@ -285,7 +285,7 @@
   function ringBell(strength = 1) {
     playBell(frequency(noteIndex, octave), strength);
     bell.classList.remove("ring");
-    void bell.offsetWidth; // перезапуск анимации
+    void bell.offsetWidth; // reštart animácie
     bell.classList.add("ring");
     bellWrap.classList.add("glow");
     setTimeout(() => bellWrap.classList.remove("glow"), 300);
@@ -294,13 +294,13 @@
 
   bellWrap.addEventListener("click", () => ringBell(1));
 
-  // ---------- Датчик встряхивания ----------
+  // ---------- Snímač trasenia ----------
   let listening = false;
   let lastRing = 0;
   let last = null;
 
   function threshold() {
-    // чувствительность 1..10 -> порог рывка 30..6 м/с²
+    // citlivosť 1..10 -> prah trhnutia 30..6 m/s²
     return 32 - sensEl.value * 2.6;
   }
 
@@ -309,7 +309,7 @@
     if (!a || a.x === null) return;
     const cur = { x: a.x || 0, y: a.y || 0, z: a.z || 0 };
     if (last) {
-      // «рывок» — насколько резко изменилось ускорение между замерами
+      // „trhnutie“ — ako prudko sa zmenilo zrýchlenie medzi meraniami
       const delta = Math.hypot(cur.x - last.x, cur.y - last.y, cur.z - last.z);
       const th = threshold();
       meter.style.width = Math.min(100, (delta / th) * 100) + "%";
@@ -323,43 +323,43 @@
   }
 
   async function start() {
-    getCtx(); // аудио разблокируется только по нажатию пользователя
+    getCtx(); // zvuk sa odomkne iba po ťuknutí používateľa
     if (listening) {
       window.removeEventListener("devicemotion", onMotion);
       listening = false;
       startBtn.classList.remove("on");
-      startBtn.textContent = "▶ Включить датчик встряхивания";
-      statusEl.textContent = "Датчик выключен. Можно звонить нажатием на колокольчик.";
+      startBtn.textContent = "▶ Zapnúť snímač trasenia";
+      statusEl.textContent = "Snímač je vypnutý. Zvoniť môžeš ťuknutím na zvonček.";
       return;
     }
     if (typeof DeviceMotionEvent === "undefined") {
-      statusEl.textContent = "Это устройство не поддерживает датчик движения. Нажимай на колокольчик 🔔";
+      statusEl.textContent = "Toto zariadenie nemá snímač pohybu. Ťukaj na zvonček 🔔";
       return;
     }
-    // iOS 13+ требует явного разрешения
+    // iOS 13+ vyžaduje výslovné povolenie
     if (typeof DeviceMotionEvent.requestPermission === "function") {
       try {
         const res = await DeviceMotionEvent.requestPermission();
         if (res !== "granted") {
-          statusEl.textContent = "Доступ к датчику запрещён. Разреши «Движение и ориентация» в настройках браузера и обнови страницу.";
+          statusEl.textContent = "Prístup k snímaču je zakázaný. Povoľ „Pohyb a orientácia“ v nastaveniach prehliadača a obnov stránku.";
           return;
         }
       } catch (err) {
-        statusEl.textContent = "Не удалось получить доступ к датчику: " + err.message;
+        statusEl.textContent = "Nepodarilo sa získať prístup k snímaču: " + err.message;
         return;
       }
     }
     window.addEventListener("devicemotion", onMotion);
     listening = true;
     startBtn.classList.add("on");
-    startBtn.textContent = "⏸ Датчик включён — встряхни телефон!";
-    statusEl.textContent = "Слушаю движение…";
+    startBtn.textContent = "⏸ Snímač je zapnutý — zatras telefónom!";
+    statusEl.textContent = "Sledujem pohyb…";
     ringBell(0.5);
 
-    // Проверка: пришли ли данные с датчика
+    // Kontrola: prišli údaje zo snímača?
     setTimeout(() => {
       if (listening && last === null) {
-        statusEl.textContent = "Данные с датчика не приходят (возможно, это компьютер). Нажимай на колокольчик 🔔";
+        statusEl.textContent = "Zo snímača neprichádzajú údaje (možno je to počítač). Ťukaj na zvonček 🔔";
       }
     }, 1500);
   }
@@ -367,7 +367,7 @@
   startBtn.addEventListener("click", start);
 
   if (!window.isSecureContext) {
-    statusEl.textContent = "⚠ Датчик работает только по HTTPS (например, на GitHub Pages).";
+    statusEl.textContent = "⚠ Snímač funguje len cez HTTPS (napríklad na GitHub Pages).";
   }
 })();
 </script>
