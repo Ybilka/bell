@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1b1f3b">
+<title>Колокольчик</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔔</text></svg>">
+<style>
+  :root {
+    --bg1: #1b1f3b;
+    --bg2: #3a2f6b;
+    --gold: #f5c542;
+    --gold-dark: #c99a1c;
+    --text: #f4f1ff;
+    --muted: #b9b3d9;
+    --card: rgba(255, 255, 255, 0.08);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    background: radial-gradient(circle at 50% 20%, var(--bg2), var(--bg1) 70%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 20px 16px 28px;
+    min-height: 100%;
+    user-select: none;
+  }
+  h1 { margin: 4px 0 2px; font-size: 1.7rem; }
+  .subtitle { margin: 0 0 14px; color: var(--muted); font-size: 0.95rem; text-align: center; }
+
+  .bell-wrap {
+    width: 190px; height: 190px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(245,197,66,0.18), transparent 65%);
+    transition: background 0.3s;
+  }
+  .bell-wrap.glow { background: radial-gradient(circle, rgba(245,197,66,0.55), transparent 70%); }
+  .bell { width: 150px; height: 150px; transform-origin: 50% 8%; }
+  .bell.ring { animation: ring 0.9s ease-out; }
+  @keyframes ring {
+    0% { transform: rotate(0); }
+    15% { transform: rotate(22deg); }
+    30% { transform: rotate(-18deg); }
+    45% { transform: rotate(12deg); }
+    60% { transform: rotate(-8deg); }
+    75% { transform: rotate(4deg); }
+    100% { transform: rotate(0); }
+  }
+
+  .current-note {
+    font-size: 2.6rem; font-weight: 700; color: var(--gold);
+    margin: 6px 0 0; letter-spacing: 1px;
+  }
+  .current-freq { color: var(--muted); font-size: 0.9rem; margin-bottom: 14px; }
+
+  .card {
+    width: 100%; max-width: 420px;
+    background: var(--card);
+    border-radius: 18px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card h2 { margin: 0 0 10px; font-size: 1rem; font-weight: 600; color: var(--muted); }
+
+  .notes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .note-btn, .oct-btn {
+    border: none; border-radius: 10px;
+    padding: 10px 0;
+    font-size: 0.95rem; font-weight: 600;
+    color: var(--text);
+    background: rgba(255,255,255,0.12);
+    cursor: pointer;
+  }
+  .note-btn.sharp { background: rgba(0,0,0,0.3); }
+  .note-btn.active, .oct-btn.active { background: var(--gold); color: #2a2100; }
+  .note-btn small { display: block; font-size: 0.65rem; font-weight: 400; opacity: 0.8; }
+
+  .octaves { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+
+  .row { display: flex; align-items: center; gap: 10px; }
+  .row label { flex: 0 0 auto; color: var(--muted); font-size: 0.9rem; }
+  .row input[type=range] { flex: 1; accent-color: var(--gold); }
+
+  .start-btn {
+    width: 100%; max-width: 420px;
+    border: none; border-radius: 14px;
+    padding: 15px;
+    font-size: 1.1rem; font-weight: 700;
+    color: #2a2100;
+    background: linear-gradient(180deg, var(--gold), var(--gold-dark));
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+  .start-btn.on { background: linear-gradient(180deg, #5fd68a, #2f9e5a); color: #04210f; }
+
+  .status { color: var(--muted); font-size: 0.85rem; text-align: center; min-height: 1.2em; max-width: 420px; }
+  .meter { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+  .meter div { height: 100%; width: 0; background: var(--gold); transition: width 0.08s; }
+</style>
+</head>
+<body>
+
+  <h1>🔔 Колокольчик</h1>
+  <p class="subtitle">Выбери ноту и встряхни телефон</p>
+
+  <div class="bell-wrap" id="bellWrap" title="Нажми, чтобы позвонить">
+    <svg class="bell" id="bell" viewBox="0 0 100 100" aria-hidden="true">
+      <defs>
+        <linearGradient id="g" x1="0" x2="1">
+          <stop offset="0" stop-color="#c99a1c"/>
+          <stop offset="0.45" stop-color="#ffe28a"/>
+          <stop offset="1" stop-color="#b8860b"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="9" r="5" fill="none" stroke="#c99a1c" stroke-width="3"/>
+      <path d="M50 14 C30 14 26 34 26 52 C26 66 20 72 14 78 L86 78 C80 72 74 66 74 52 C74 34 70 14 50 14 Z" fill="url(#g)"/>
+      <rect x="12" y="76" width="76" height="7" rx="3.5" fill="#b8860b"/>
+      <circle cx="50" cy="89" r="7" fill="#c99a1c"/>
+    </svg>
+  </div>
+
+  <div class="current-note" id="noteLabel">C5</div>
+  <div class="current-freq" id="freqLabel">523.25 Гц · До</div>
+
+  <button class="start-btn" id="startBtn">▶ Включить датчик встряхивания</button>
+  <div class="status" id="status">Нажми кнопку, чтобы разрешить доступ к датчику движения</div>
+
+  <div class="card" style="margin-top:12px">
+    <h2>Нота</h2>
+    <div class="notes" id="notes"></div>
+  </div>
+
+  <div class="card">
+    <h2>Октава</h2>
+    <div class="octaves" id="octaves"></div>
+  </div>
+
+  <div class="card">
+    <h2>Настройки</h2>
+    <div class="row">
+      <label for="sens">Чувствительность</label>
+      <input type="range" id="sens" min="1" max="10" value="5">
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label for="vol">Громкость</label>
+      <input type="range" id="vol" min="0" max="100" value="80">
+    </div>
+    <div class="meter"><div id="meter"></div></div>
+  </div>
+
+<script>
+(() => {
+  // ---------- Ноты ----------
+  const NOTES = [
+    { name: "C",  ru: "До" },
+    { name: "C#", ru: "До♯" },
+    { name: "D",  ru: "Ре" },
+    { name: "D#", ru: "Ре♯" },
+    { name: "E",  ru: "Ми" },
+    { name: "F",  ru: "Фа" },
+    { name: "F#", ru: "Фа♯" },
+    { name: "G",  ru: "Соль" },
+    { name: "G#", ru: "Соль♯" },
+    { name: "A",  ru: "Ля" },
+    { name: "A#", ru: "Ля♯" },
+    { name: "B",  ru: "Си" },
+  ];
+  const OCTAVES = [3, 4, 5, 6, 7];
+
+  let noteIndex = 0;
+  let octave = 5;
+
+  // Частота по формуле равномерно темперированного строя: A4 = 440 Гц
+  function frequency(idx, oct) {
+    const midi = (oct + 1) * 12 + idx;
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+
+  // ---------- Интерфейс ----------
+  const notesEl = document.getElementById("notes");
+  const octEl = document.getElementById("octaves");
+  const noteLabel = document.getElementById("noteLabel");
+  const freqLabel = document.getElementById("freqLabel");
+  const statusEl = document.getElementById("status");
+  const startBtn = document.getElementById("startBtn");
+  const bell = document.getElementById("bell");
+  const bellWrap = document.getElementById("bellWrap");
+  const sensEl = document.getElementById("sens");
+  const volEl = document.getElementById("vol");
+  const meter = document.getElementById("meter");
+
+  NOTES.forEach((n, i) => {
+    const b = document.createElement("button");
+    b.className = "note-btn" + (n.name.includes("#") ? " sharp" : "");
+    b.innerHTML = `${n.name}<small>${n.ru}</small>`;
+    b.onclick = () => { noteIndex = i; updateUI(); ringBell(0.6); };
+    notesEl.appendChild(b);
+  });
+  OCTAVES.forEach(o => {
+    const b = document.createElement("button");
+    b.className = "oct-btn";
+    b.textContent = o;
+    b.onclick = () => { octave = o; updateUI(); ringBell(0.6); };
+    octEl.appendChild(b);
+  });
+
+  function updateUI() {
+    [...notesEl.children].forEach((b, i) => b.classList.toggle("active", i === noteIndex));
+    [...octEl.children].forEach((b, i) => b.classList.toggle("active", OCTAVES[i] === octave));
+    const n = NOTES[noteIndex];
+    noteLabel.textContent = n.name + octave;
+    freqLabel.textContent = `${frequency(noteIndex, octave).toFixed(2)} Гц · ${n.ru}`;
+    localStorage.setItem("bell", JSON.stringify({ noteIndex, octave }));
+  }
+
+  try {
+    const saved = JSON.parse(localStorage.getItem("bell"));
+    if (saved) { noteIndex = saved.noteIndex; octave = saved.octave; }
+  } catch (e) {}
+  updateUI();
+
+  // ---------- Звук колокольчика (Web Audio API) ----------
+  let ctx = null;
+  function getCtx() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume();
+    return ctx;
+  }
+
+  // Колокольчик = набор негармонических обертонов с экспоненциальным затуханием
+  const PARTIALS = [
+    { ratio: 1.0,  gain: 1.0,  decay: 2.8 },
+    { ratio: 2.0,  gain: 0.55, decay: 2.0 },
+    { ratio: 2.76, gain: 0.35, decay: 1.4 },
+    { ratio: 3.0,  gain: 0.25, decay: 1.2 },
+    { ratio: 4.07, gain: 0.18, decay: 0.9 },
+    { ratio: 5.4,  gain: 0.12, decay: 0.6 },
+    { ratio: 6.8,  gain: 0.08, decay: 0.4 },
+  ];
+
+  function playBell(freq, strength = 1) {
+    const ac = getCtx();
+    const now = ac.currentTime;
+    const master = ac.createGain();
+    master.gain.value = (volEl.value / 100) * 0.35 * strength;
+    master.connect(ac.destination);
+
+    PARTIALS.forEach(p => {
+      const f = freq * p.ratio;
+      if (f > 18000) return;
+      const osc = ac.createOscillator();
+      const g = ac.createGain();
+      osc.type = "sine";
+      osc.frequency.value = f;
+      g.gain.setValueAtTime(0, now);
+      g.gain.linearRampToValueAtTime(p.gain, now + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
+      osc.connect(g).connect(master);
+      osc.start(now);
+      osc.stop(now + p.decay + 0.05);
+    });
+
+    // Короткий «удар язычка» — щелчок шума в начале
+    const len = Math.floor(ac.sampleRate * 0.03);
+    const buf = ac.createBuffer(1, len, ac.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const noise = ac.createBufferSource();
+    noise.buffer = buf;
+    const hp = ac.createBiquadFilter();
+    hp.type = "highpass";
+    hp.frequency.value = 3000;
+    const ng = ac.createGain();
+    ng.gain.value = 0.15;
+    noise.connect(hp).connect(ng).connect(master);
+    noise.start(now);
+  }
+
+  function ringBell(strength = 1) {
+    playBell(frequency(noteIndex, octave), strength);
+    bell.classList.remove("ring");
+    void bell.offsetWidth; // перезапуск анимации
+    bell.classList.add("ring");
+    bellWrap.classList.add("glow");
+    setTimeout(() => bellWrap.classList.remove("glow"), 300);
+    if (navigator.vibrate) navigator.vibrate(40);
+  }
+
+  bellWrap.addEventListener("click", () => ringBell(1));
+
+  // ---------- Датчик встряхивания ----------
+  let listening = false;
+  let lastRing = 0;
+  let last = null;
+
+  function threshold() {
+    // чувствительность 1..10 -> порог рывка 30..6 м/с²
+    return 32 - sensEl.value * 2.6;
+  }
+
+  function onMotion(e) {
+    const a = e.accelerationIncludingGravity || e.acceleration;
+    if (!a || a.x === null) return;
+    const cur = { x: a.x || 0, y: a.y || 0, z: a.z || 0 };
+    if (last) {
+      // «рывок» — насколько резко изменилось ускорение между замерами
+      const delta = Math.hypot(cur.x - last.x, cur.y - last.y, cur.z - last.z);
+      const th = threshold();
+      meter.style.width = Math.min(100, (delta / th) * 100) + "%";
+      const t = performance.now();
+      if (delta > th && t - lastRing > 350) {
+        lastRing = t;
+        ringBell(Math.min(1, 0.55 + (delta - th) / (th * 2)));
+      }
+    }
+    last = cur;
+  }
+
+  async function start() {
+    getCtx(); // аудио разблокируется только по нажатию пользователя
+    if (listening) {
+      window.removeEventListener("devicemotion", onMotion);
+      listening = false;
+      startBtn.classList.remove("on");
+      startBtn.textContent = "▶ Включить датчик встряхивания";
+      statusEl.textContent = "Датчик выключен. Можно звонить нажатием на колокольчик.";
+      return;
+    }
+    if (typeof DeviceMotionEvent === "undefined") {
+      statusEl.textContent = "Это устройство не поддерживает датчик движения. Нажимай на колокольчик 🔔";
+      return;
+    }
+    // iOS 13+ требует явного разрешения
+    if (typeof DeviceMotionEvent.requestPermission === "function") {
+      try {
+        const res = await DeviceMotionEvent.requestPermission();
+        if (res !== "granted") {
+          statusEl.textContent = "Доступ к датчику запрещён. Разреши «Движение и ориентация» в настройках браузера и обнови страницу.";
+          return;
+        }
+      } catch (err) {
+        statusEl.textContent = "Не удалось получить доступ к датчику: " + err.message;
+        return;
+      }
+    }
+    window.addEventListener("devicemotion", onMotion);
+    listening = true;
+    startBtn.classList.add("on");
+    startBtn.textContent = "⏸ Датчик включён — встряхни телефон!";
+    statusEl.textContent = "Слушаю движение…";
+    ringBell(0.5);
+
+    // Проверка: пришли ли данные с датчика
+    setTimeout(() => {
+      if (listening && last === null) {
+        statusEl.textContent = "Данные с датчика не приходят (возможно, это компьютер). Нажимай на колокольчик 🔔";
+      }
+    }, 1500);
+  }
+
+  startBtn.addEventListener("click", start);
+
+  if (!window.isSecureContext) {
+    statusEl.textContent = "⚠ Датчик работает только по HTTPS (например, на GitHub Pages).";
+  }
+})();
+</script>
+</body>
+</html>
